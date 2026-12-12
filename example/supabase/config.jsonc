@@ -1,0 +1,13 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "rls-checklist-example",
+  "api": {"enabled": true, "port": 55421, "schemas": ["public", "app_data"]},
+  "db": {"port": 55422, "shadow_port": 55420, "major_version": 17,
+         "seed": {"enabled": false}},
+  "studio": {"enabled": false},
+  "local_smtp": {"enabled": false},
+  "analytics": {"enabled": false},
+  "edge_runtime": {"enabled": false},
+  "auth": {"enabled": true, "site_url": "http://127.0.0.1:3000"},
+  "storage": {"enabled": true}
+}
