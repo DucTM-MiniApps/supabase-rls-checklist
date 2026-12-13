@@ -1,0 +1,22 @@
+Phase: broken; disposable Supabase local; API: http://127.0.0.1:55421
+Client: curl --config - (credentials provided on stdin)
+apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+Anon key verified: default local JWT, iss=supabase-demo, role=anon
+Signed-in requests use a synthetic local user; its access token is omitted.
+notes: GET /rest/v1/notes?select=id,body&id=eq.2
+Authorization: Bearer <synthetic local user token omitted>
+Accept-Profile: app_data
+HTTP 200
+[{"body":"Other synthetic note","id":2}]
+PASS: notes broken
+view: GET /rest/v1/profile_export?select=private_note&private_note=eq.Other%20synthetic%20note
+Authorization: Bearer <synthetic local user token omitted>
+HTTP 200
+[{"private_note":"Other synthetic note"}]
+PASS: view broken
+rpc: POST /rest/v1/rpc/read_profile_count
+Authorization: Bearer <default local anon key above>
+Request body: {}
+HTTP 200
+2
+PASS: rpc broken

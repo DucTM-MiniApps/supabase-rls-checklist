@@ -1,0 +1,95 @@
+SQL assembly: 8 standalone queries match all.sql
+Report: 12/12 findings match baseline; executive summary is 5 lines
+Standalone psql -f: 01-missing-rls.sql OK
+Standalone psql -f: 02-no-policies.sql OK
+Standalone psql -f: 03-open-writes.sql OK
+Standalone psql -f: 04-user-metadata.sql OK
+Standalone psql -f: 05-anon-grants.sql OK
+Standalone psql -f: 06-definer-functions.sql OK
+Standalone psql -f: 07-owner-views.sql OK
+Standalone psql -f: 08-storage.sql OK
+Standalone psql -f: all.sql OK
+Broken: 12 findings match expected-broken.txt (all 8 categories)
+Original example repair: 0 findings (transaction rolled back)
+psql:<stdin>:6: NOTICE:  policy "own_notes" for relation "app_data.notes" does not exist, skipping
+psql:<stdin>:8: NOTICE:  policy "own_profile" for relation "public.profiles" does not exist, skipping
+psql:<stdin>:16: NOTICE:  policy "own_messages" for relation "public.messages" does not exist, skipping
+psql:<stdin>:32: NOTICE:  policy "own_upload" for relation "storage.objects" does not exist, skipping
+psql:<stdin>:12: NOTICE:  policy "open_insert" for relation "public.messages" does not exist, skipping
+psql:<stdin>:13: NOTICE:  policy "open_update" for relation "public.messages" does not exist, skipping
+psql:<stdin>:14: NOTICE:  policy "open_delete" for relation "public.messages" does not exist, skipping
+psql:<stdin>:15: NOTICE:  policy "metadata_admin" for relation "public.messages" does not exist, skipping
+psql:<stdin>:31: NOTICE:  policy "open_upload" for relation "storage.objects" does not exist, skipping
+Sample repair: applied twice successfully
+Fixed: all 9 SQL files return 0 rows
+Phase: broken; disposable Supabase local; API: http://127.0.0.1:55421
+Client: curl --config - (credentials provided on stdin)
+apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+Anon key verified: default local JWT, iss=supabase-demo, role=anon
+Signed-in requests use a synthetic local user; its access token is omitted.
+notes: GET /rest/v1/notes?select=id,body&id=eq.2
+Authorization: Bearer <synthetic local user token omitted>
+Accept-Profile: app_data
+HTTP 200
+[{"body":"Other synthetic note","id":2}]
+PASS: notes broken
+view: GET /rest/v1/profile_export?select=private_note&private_note=eq.Other%20synthetic%20note
+Authorization: Bearer <synthetic local user token omitted>
+HTTP 200
+[{"private_note":"Other synthetic note"}]
+PASS: view broken
+rpc: POST /rest/v1/rpc/read_profile_count
+Authorization: Bearer <default local anon key above>
+Request body: {}
+HTTP 200
+2
+PASS: rpc broken
+Phase: fixed; disposable Supabase local; API: http://127.0.0.1:55421
+Client: curl --config - (credentials provided on stdin)
+apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+Anon key verified: default local JWT, iss=supabase-demo, role=anon
+Signed-in requests use a synthetic local user; its access token is omitted.
+notes: GET /rest/v1/notes?select=id,body&id=eq.2
+Authorization: Bearer <synthetic local user token omitted>
+Accept-Profile: app_data
+HTTP 200
+[]
+Owner control: GET /rest/v1/notes?select=id,body&id=eq.1
+HTTP 200
+[{"body":"Own synthetic note","id":1}]
+PASS: notes fixed
+view: GET /rest/v1/profile_export?select=private_note&private_note=eq.Other%20synthetic%20note
+Authorization: Bearer <synthetic local user token omitted>
+HTTP 200
+[]
+Owner control: GET /rest/v1/profile_export?select=private_note&private_note=eq.Own%20synthetic%20note
+HTTP 200
+[{"private_note":"Own synthetic note"}]
+PASS: view fixed
+rpc: POST /rest/v1/rpc/read_profile_count
+Authorization: Bearer <default local anon key above>
+Request body: {}
+HTTP 401
+{"code":"42501","details":null,"hint":null,"message":"permission denied for function read_profile_count"}
+PASS: rpc fixed
+HTTP regression caught: notes (fixed assertion failed when protection removed)
+HTTP regression caught: view (fixed assertion failed when protection removed)
+HTTP regression caught: rpc (fixed assertion failed when protection removed)
+Mutation detected: ANON_PRIVILEGES_REVIEW--column
+Mutation detected: ANON_PRIVILEGES_REVIEW--sequence
+Mutation detected: ANON_PRIVILEGES_REVIEW
+Mutation detected: ANON_UNRESTRICTED_WRITE--inherited
+Mutation detected: ANON_UNRESTRICTED_WRITE--new-row
+Mutation detected: ANON_UNRESTRICTED_WRITE
+Mutation detected: PUBLIC_STORAGE_BUCKET
+Mutation detected: RLS_DISABLED
+Mutation detected: RLS_NO_POLICIES
+Mutation detected: UNRESTRICTED_STORAGE_POLICY
+Mutation detected: UNSAFE_SECURITY_DEFINER--anon-execute
+Mutation detected: UNSAFE_SECURITY_DEFINER--public-execute
+Mutation detected: UNSAFE_SECURITY_DEFINER
+Mutation detected: USER_METADATA_AUTHORIZATION
+Mutation detected: VIEW_BYPASSES_RLS--nested
+Mutation detected: VIEW_BYPASSES_RLS
+PASS: broken baseline, clean repairs, standalone read-only queries, 16 security regressions, 3 HTTP access paths, 3 HTTP regression assertions
+Cleanup: no example containers remain
