@@ -269,6 +269,14 @@ The fixed migration stays outside `supabase/migrations/` so startup preserves th
 broken state for testing. Never deploy this example or link it to a hosted project.
 The application fixture contains synthetic data definitions only.
 
+## Sample audit report
+
+See the [sample audit report](sample-report/) for all 12 example findings,
+local before/after HTTP evidence, an idempotent repair, and prioritized next steps.
+The local runner also replays these requests and checks the committed evidence;
+this replay requires curl. It validates the original example repair in a rolled-back
+transaction, then applies `sample-report/fix.sql` twice for the HTTP retest.
+
 ## References
 
 - [Supabase row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security)

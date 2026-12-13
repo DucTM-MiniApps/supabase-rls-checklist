@@ -1,0 +1,12 @@
+HIGH|app_data.notes|RLS_DISABLED|Enable RLS and add least-privilege grants and policies; isolate materialized views and foreign tables.
+HIGH|public.audit_entries|ANON_PRIVILEGES_REVIEW|Review effective anonymous grants, including PUBLIC and inherited roles; revoke unused table, column and sequence privileges.
+HIGH|public.messages / metadata_admin|USER_METADATA_AUTHORIZATION|Authorize with auth.uid() and server-controlled membership data; never trust user-editable metadata.
+HIGH|public.messages / open_delete|ANON_UNRESTRICTED_WRITE|Replace the policy: restrict roles and both old-row USING and new-row WITH CHECK predicates.
+HIGH|public.messages / open_insert|ANON_UNRESTRICTED_WRITE|Replace the policy: restrict roles and both old-row USING and new-row WITH CHECK predicates.
+HIGH|public.messages / open_update|ANON_UNRESTRICTED_WRITE|Replace the policy: restrict roles and both old-row USING and new-row WITH CHECK predicates.
+HIGH|public.profile_export|VIEW_BYPASSES_RLS|On PostgreSQL 15+, set security_invoker = true on every view in the chain; otherwise revoke client access.
+HIGH|public.read_profile_count()|UNSAFE_SECURITY_DEFINER|Set a trusted search_path (prefer empty with qualified names), revoke PUBLIC/anon EXECUTE and authorize callers inside the function.
+HIGH|storage.objects / open_upload|UNRESTRICTED_STORAGE_POLICY|Restrict each operation by bucket_id and owner_id; check both USING and WITH CHECK for updates.
+MEDIUM|public.profiles|RLS_NO_POLICIES|Keep RLS enabled; add only the intended role and row predicates, or document intentional deny-all.
+MEDIUM|public.ticket_number|ANON_PRIVILEGES_REVIEW|Review effective anonymous grants, including PUBLIC and inherited roles; revoke unused table, column and sequence privileges.
+MEDIUM|storage.buckets / documents|PUBLIC_STORAGE_BUCKET|Use a private bucket for sensitive files; public downloads bypass object SELECT policies.
